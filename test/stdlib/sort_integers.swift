@@ -47,6 +47,16 @@ func randomize(_ size: Int, _ verify: ([Int]) -> Void) {
   verify(arr)
 }
 
+
+// Element-count multiset, built without calling `sorted()` or `partition(by:)`.
+// The oracle for a reordering operation must not be computed with that same
+// operation, or a bug that loses elements hides itself on both sides.
+func _elementCounts(_ a: [Int]) -> [Int: Int] {
+  var counts: [Int: Int] = [:]
+  for x in a { counts[x, default: 0] += 1 }
+  return counts
+}
+
 // Verify the permute method itself:
 let printer: ([Int]) -> Void = {
   var output = ""
@@ -72,6 +82,12 @@ let sort_verifier: ([Int]) -> Void = {
         print("Error: \(y)")
         return
       }
+    }
+    // Ordering alone does not pin the result: a `sorted()` that dropped
+    // elements, or replaced them all with the minimum, is still ordered.
+    if y.count != $0.count || _elementCounts(y) != _elementCounts($0) {
+      print("Error: \(y) is not a permutation of \($0)")
+      return
     }
 }
 
@@ -103,6 +119,12 @@ let partition_verifier: ([Int]) -> Void = {
         print("Error!")
         return
       }
+    }
+    // Correct grouping does not pin the result either: a `partition(by:)` that
+    // fabricated or dropped elements would still group them correctly.
+    if y.count != $0.count || _elementCounts(y) != _elementCounts($0) {
+      print("Error!")
+      return
     }
 }
 
